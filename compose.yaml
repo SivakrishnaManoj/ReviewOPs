@@ -31,6 +31,14 @@ services:
     environment:
       DATABASE_URL: postgresql://reviewops:local-development-only@db:5432/reviewops
       APP_ENV: local
+      DEMO_API_KEY: ${DEMO_API_KEY:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
+      GEMINI_TIMEOUT_SECONDS: ${GEMINI_TIMEOUT_SECONDS:-60}
+      MOONSHOT_API_KEY: ${MOONSHOT_API_KEY:-}
+      KIMI_MODEL: ${KIMI_MODEL:-kimi-k3.1-pro}
+      KIMI_TIMEOUT_SECONDS: ${KIMI_TIMEOUT_SECONDS:-60}
     depends_on:
       migrate:
         condition: service_completed_successfully

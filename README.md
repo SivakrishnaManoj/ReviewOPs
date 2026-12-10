@@ -1,85 +1,91 @@
 # ReviewOPs
 
-Shared backbone for the three-person, two-day customer-feedback intelligence prototype.
-Target repository: https://github.com/SivakrishnaManoj/ReviewOPs
+An evidence-first customer-feedback workspace. Import Amazon reviews, explore rating
+trends, inspect complaints, and save AI investigations with citations and human decisions.
 
-This is the shared starting point for application, data/retrieval, and cloud work.
-Create feature branches from `main` and use pull requests for subsequent changes.
-
-## What works now
-
-- FastAPI process health, database readiness, request IDs, and JSON request logs.
-- Validated investigation request/response contracts in OpenAPI.
-- PostgreSQL + pgvector with a repeatable migration runner.
-- Streaming Amazon review inspection, coverage profiling, validation and repeatable PostgreSQL imports.
-- Read-only SQL summaries, monthly trends, period comparisons and supporting-review text lookup.
-- Gemini complaint investigations with quote validation, separate hypotheses/actions, and SQL metrics.
-- A non-root Docker application image and local Docker Compose services.
-- GitHub checks, real database integration tests, infrastructure validation, container
-  smoke tests, and opt-in AWS publishing/deployment.
-- Terraform for S3, ECR, IAM/OIDC, CloudWatch, and an optional ECS Express service.
-
-Investigations require a local Gemini API key (or an explicitly selected Moonshot key). The adapter and evidence checks are
-tested offline; live model quality still needs evaluation on labelled examples.
-Embeddings, persisted complaint labels, approval, and the React frontend remain
-unimplemented. Cloud RDS and Bedrock access are not provisioned.
-
-## Amazon data ingestion
-
-Start with a 200-line streaming inspection; no database or model key is needed:
-
-```sh
-uv run python -m scripts.amazon_ingest inspect --limit 200 --report data/processed/inspection.json
-```
-
-See [pipelines/README.md](pipelines/README.md) for full profiling, product selection,
-PostgreSQL loading, cleaning rules, audit reports and coverage limitations. No complete
-raw dataset file is cached. Product metadata ingestion remains a separate next step.
-
-## Review analysis
-
-After ingestion, use the SQL tools from the CLI or API. Counts and percentages include
-their scope and denominator; the LLM does not calculate them. See
-[docs/ANALYTICS.md](docs/ANALYTICS.md) for commands, HTTP endpoints and interpretation.
-For complaint investigations, see [docs/INVESTIGATIONS.md](docs/INVESTIGATIONS.md).
-The workflow selects bounded evidence, calls the configured model once and validates citations.
-It does not yet classify every review or calculate complaint-theme percentages.
-
-## First run: Docker Desktop
-
-From the repository root, on Windows PowerShell, macOS, or Linux:
+## Quick start
 
 ```sh
 docker compose up --build
 ```
 
-Open http://localhost:8000 and http://localhost:8000/docs.
-`/healthz` means the API process is running; `/readyz` also checks PostgreSQL.
-Docker Compose waits for PostgreSQL and applies migrations before starting the API.
+Open **http://localhost:8000**. Select **Explore demo** to try the full analyst workflow
+with clearly labelled synthetic data. Demo reports use fixed templates, make no model
+calls, and save demo labels/decisions only in your browser. They never enter PostgreSQL.
 
-Stop with Ctrl+C, then `docker compose down`. This preserves local database contents.
-`docker compose down -v` deliberately deletes the local database; use it only when you
-want a reset. The bundled database password is for local development only.
+For real reviews, import a small Amazon Reviews 2023 JSONL file from **Data sources**
+or use the streaming CLI below. Select a product and date range to see its metrics.
+The selector starts with the 50 largest imported products; Data sources searches and
+pages through the full catalogue. Dates are inclusive UTC dates, capped at 366 days.
 
-## Native Python development
+To enable real investigations, copy `.env.example` to `.env` and set
+`GEMINI_API_KEY` and a `GEMINI_MODEL` available to your project. Recreate the API
+after configuration changes:
 
-Install Python 3.12, uv, and Docker Desktop. Then:
+```sh
+docker compose up -d --force-recreate api
+```
+
+Compose passes provider settings into the API. Quotas and model availability depend
+on your account. Moonshot is an explicit alternative (`LLM_PROVIDER=moonshot`).
+There is no automatic paid fallback. Preview evidence before spending a model call.
+
+## Analyst workflow
+
+1. **Data sources:** import up to 1,000 records / 1 MiB per browser upload. JSONL and
+   JSON arrays use the publisher's original record fields. Invalid records and
+   identity conflicts are reported. Repeat imports skip identical records.
+2. **Overview:** inspect SQL counts, average ratings, negative rates, monthly trends,
+   and comparisons with an earlier period. Negative means one or two stars.
+3. **Review explorer:** search exact text or English full-text terms with stemming.
+   Read the newest 20 matches and assign human complaint labels.
+4. **Investigations:** ask a question, preview up to 20 recent negative text reviews,
+   and run/save a report. One model call produces complaints, hypotheses, and actions.
+   The server validates every review ID and verbatim quote.
+5. **Saved reports:** reopen immutable snapshots, export JSON, and approve or reject
+   recommendations with a reviewer name and note. Decisions are immutable.
+   Approval records intent; it never executes an action or contacts another service.
+
+Human theme percentages use **distinct labelled negative reviews** as the denominator.
+Unlabelled reviews have unknown themes. Multiple themes can apply, so percentages can
+total more than 100%. Selected model examples do not establish complaint prevalence.
+
+## Larger datasets
+
+```sh
+uv run python -m scripts.amazon_ingest inspect --limit 200 --report data/processed/inspection.json
+uv run python -m scripts.amazon_ingest --help
+```
+
+See [pipelines/README.md](pipelines/README.md) for profiling, product filtering,
+streaming imports, rejection audit records, and coverage limitations. The Amazon 2023
+normalizer rejects timestamps from October 2023 onward. Do not relabel recent data
+as Amazon 2023 to bypass validation.
+
+## Native development
+
+Use Python 3.12, uv, and Docker Desktop for PostgreSQL:
 
 ```sh
 uv sync --frozen
 docker compose up -d db
 ```
 
-Copy `.env.example` to `.env` (`Copy-Item .env.example .env` in PowerShell, or
-`cp .env.example .env` on macOS/Linux), then:
+Copy `.env.example` to `.env`, then:
 
 ```sh
 uv run python -m scripts.migrate
 uv run uvicorn reviewops.api:app --reload --port 8000
 ```
 
-The Docker source mount supports restarting the API after edits with
-`docker compose restart api`; the native command above reloads automatically.
+PowerShell: `Copy-Item .env.example .env`; macOS/Linux: `cp .env.example .env`.
+If port 5432 is occupied, change the Compose host port and native `DATABASE_URL`
+together. The internal container database URL still uses port 5432.
+
+The frontend is plain ES modules and CSS in `src/reviewops/static`. It ships in the
+Python package and Docker image. There is no frontend build step, CDN dependency,
+or browser model key. `docker compose down` preserves database contents;
+`docker compose down -v` deliberately deletes them.
 
 ## Checks
 
@@ -87,24 +93,43 @@ The Docker source mount supports restarting the API after edits with
 uv run ruff check .
 uv run ruff format --check .
 uv run pytest -q
+node --test web/tests/*.test.mjs
+node --check src/reviewops/static/app.js
 ```
 
-The database test is skipped locally unless `TEST_DATABASE_URL` points to a disposable
-test database. CI creates one automatically. Never set that variable to a production
-database. Run the container smoke check against a running app:
+Node 22+ is needed only for frontend checks. Python dependencies stay pinned in
+`uv.lock`. Set `TEST_DATABASE_URL` only to a disposable database. CI supplies
+PostgreSQL + pgvector and checks migrations, imports, retrieval, report persistence,
+labels, approval conflicts, and containers. Model tests use a fake provider.
 
-```sh
-uv run python scripts/smoke.py http://localhost:8000
-```
+`/healthz` checks the process; `/readyz` checks database connectivity. Run migrations
+before serving traffic. `/docs` provides HTTP contracts.
+[docs/WORKSPACE.md](docs/WORKSPACE.md) documents persistence and operational boundaries.
 
-Dependencies are pinned in `uv.lock`; Terraform providers in `infra/.terraform.lock.hcl`.
-When adding a dependency, edit `pyproject.toml`, run `uv lock`, and commit both files.
+## Hosting
 
-## Cloud setup
+The default is a local single-workspace application. For hosting, set
+`APP_ENV=production`, configure a strong `DEMO_API_KEY`, and terminate HTTPS at a
+reverse proxy. All `/api/` routes fail closed in hosted mode without a workspace key.
+Enter that key in **Connection**; it stays in tab memory and clears on refresh.
+Never enter provider keys in the browser.
 
-Follow [docs/CLOUD_SETUP.md](docs/CLOUD_SETUP.md) in order. AWS delivery is disabled by
-default and requires explicitly configured repository variables. No AWS access keys
-need to be stored in GitHub. No resources have been created by preparing this scaffold.
+This is shared workspace authentication, not user accounts or tenant isolation.
+Reviewer names are self-reported, not verified identities. Use an identity-aware
+proxy before organization-wide access. Saved model calls are capped at two in
+flight per worker; apply per-user quotas at a gateway for public use.
 
-Keep the repository private, datasets out of Git, and `.env`/Terraform state out of commits.
-See [docs/HANDOFF.md](docs/HANDOFF.md) for integration boundaries and the first-day order.
+Follow [docs/CLOUD_SETUP.md](docs/CLOUD_SETUP.md) for opt-in AWS delivery. Provision
+database connectivity and secrets before deployment. Preparing this code does not
+provision RDS, purchase services, or deploy infrastructure automatically.
+
+## Interpretation
+
+Counts describe imported reviews. A quote shows what a reviewer wrote, not proof of
+a defect or cause. Reports separate complaints from hypotheses. Bounded excerpts
+may omit context; selected examples cannot establish prevalence or theme changes.
+
+Real-provider quality, latency, and quota behavior require evaluation with your
+account and a labelled dataset. The synthetic demo is a workflow demonstration,
+not a quality benchmark. Embedding similarity, multi-tenant identity, durable
+background jobs, and external ticket execution are outside this release.
