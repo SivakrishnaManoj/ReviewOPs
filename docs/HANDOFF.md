@@ -1,5 +1,12 @@
 # First-day handoff
 
+> Historical sprint plan. For the implemented analyst workspace, current startup
+> instructions, and release boundaries, use [README](../README.md),
+> [WORKSPACE](WORKSPACE.md), and [VALIDATION](VALIDATION.md). Reports, human labels,
+> decisions, browser UI, and full-text retrieval are now implemented. The shipped
+> UI is native ES modules rather than a React build, and orchestration remains
+> deterministic rather than adding a graph framework for a single model call.
+
 ## First hour: S.
 
 1. Start from the backbone on `main` in the private repo.

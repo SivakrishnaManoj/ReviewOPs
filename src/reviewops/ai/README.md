@@ -11,7 +11,8 @@ semantic entailment; human evaluation remains necessary.
 See [the investigation guide](../../../docs/INVESTIGATIONS.md) for setup and limits.
 Tests mock the model and use synthetic fixtures; no API key is needed in CI.
 
-This milestone uses deterministic orchestration without LangGraph or checkpointing.
-Later additions can wrap these stages in graph nodes, persist versioned complaint
-labels, evaluate quality and add approval/task creation as separate idempotent steps.
-No external action is performed by the current model workflow.
+This workflow uses deterministic orchestration without LangGraph. The workspace API
+persists validated report snapshots, human review labels, and immutable action
+decisions. No external action is executed. Durable background jobs and automated
+full-corpus classification are outside the current release; see
+[workspace boundaries](../../../docs/WORKSPACE.md).
