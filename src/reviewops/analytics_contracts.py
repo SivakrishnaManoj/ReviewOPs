@@ -105,6 +105,7 @@ class MonthlyReport(BaseModel):
 
 
 class ReviewSearch(Scope):
+    mode: Literal["literal", "fulltext"] = "literal"
     query: str | None = Field(default=None, min_length=1, max_length=200)
     negative_only: bool = True
     limit: int = Field(default=10, ge=1, le=20)

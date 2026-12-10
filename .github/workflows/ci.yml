@@ -47,6 +47,11 @@ jobs:
       - run: uv run pytest -q
         env:
           TEST_DATABASE_URL: postgresql://reviewops:ci-only-password@localhost:5432/reviewops_test
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check src/reviewops/static/app.js
+      - run: node --test web/tests/*.test.mjs
 
   infrastructure:
     runs-on: ubuntu-latest

@@ -1,4 +1,26 @@
-# Validation record — 28 October 2026
+# Validation record
+
+## Analyst workspace release
+
+GitHub Actions run 48436298635 on commit
+`338ab535971578b981035e50e928a4603b57acf2` passed:
+
+- 128 Python tests, including 11 real PostgreSQL tests, and 16 subtests.
+- Five frontend logic tests and JavaScript syntax validation.
+- Ruff lint and formatting checks.
+- Terraform format, provider initialization, and validation.
+- Docker image build and runtime HTTP smoke test.
+
+The new database-backed HTTP tests exercise import idempotency and conflicts,
+English full-text stemming, theme denominators, investigation preview and persistence,
+and immutable action decisions. Providers are mocked; no paid call was made.
+
+Visual browser verification could not run because the local server was unreachable
+from the preview browser and local-file navigation was blocked by its security policy.
+Live provider quality/quota behavior and actual cloud deployment are not verified.
+These are not implied by the green automated checks.
+
+## Historical scaffold checks (28 October 2026)
 
 Completed in the preparation environment:
 

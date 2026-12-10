@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c21"><title>ReviewOPs · Customer intelligence</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23b9ed7b'/%3E%3Ctext x='9' y='29' font-size='27' font-family='sans-serif' fill='%23101c21'%3ER%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/style.css"><script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <aside class="sidebar">
+    <a class="brand" href="#overview"><span class="brandmark">R</span>Review<span>OPs</span></a>
+    <div class="workspace-label">YOUR WORKSPACE</div>
+    <nav aria-label="Main navigation">
+      <a href="#overview" data-page="overview"><span>◫</span>Overview</a>
+      <a href="#evidence" data-page="evidence"><span>≡</span>Review explorer</a>
+      <a href="#investigate" data-page="investigate"><span>✳</span>Investigations</a>
+      <a href="#history" data-page="history"><span>◷</span>Saved reports</a>
+      <a href="#data" data-page="data"><span>⇧</span>Data sources</a>
+    </nav>
+    <div class="sidebar-bottom"><div class="sidebar-note">From feedback<br>to a better next step.</div><a href="/docs" target="_blank" rel="noreferrer">API documentation ↗</a><div class="profile"><span>S</span><div>Analyst workspace<small>ReviewOPs / v1</small></div></div></div>
+  </aside>
+  <div class="shell">
+    <header class="topbar"><div><span class="tiny-dot"></span> CUSTOMER INTELLIGENCE <span class="slash">/</span> <span id="breadcrumb">Overview</span></div><div class="top-actions"><span id="mode-badge" class="badge">Live workspace</span><button id="connect-button" class="text-button">Connection</button></div></header>
+    <div id="notice" class="notice" hidden></div>
+    <main id="main" tabindex="-1">
+      <div class="page-heading"><div><div class="eyebrow" id="eyebrow">LISTEN. UNDERSTAND. IMPROVE.</div><h1 id="page-title">The voice of your customers.</h1><p id="page-description">Turn scattered feedback into evidence you can act on.</p></div><button id="demo-button" class="button secondary">Explore demo ↗</button></div>
+      <form id="scope-form" class="scope-bar"><label>Product<select id="product" required><option value="">Select an imported product</option></select></label><label>From<input id="date-from" type="date" required></label><label>To<input id="date-to" type="date" required></label><button class="button" type="submit">Apply filters <span>↗</span></button><span class="scope-note">Inclusive dates · UTC</span></form>
+      <div id="status" role="status" aria-live="polite"></div>
+      <section id="content" aria-label="Workspace content"></section>
+      <footer><span><i class="tiny-dot"></i> Evidence first. Decisions by you.</span><span>Counts reflect imported reviews, not every customer.</span></footer>
+    </main>
+  </div>
+  <dialog id="connection-dialog"><form id="connection-form"><div class="eyebrow">WORKSPACE CONNECTION</div><h2>Connect to your data.</h2><p>Use the access key configured for this ReviewOPs server. Model keys belong in the server’s environment.</p><label>Workspace access key<input id="access-key" type="password" autocomplete="off" placeholder="Leave empty for local development"></label><p class="muted">Held in memory for this tab; cleared on refresh.</p><div class="button-row"><button type="button" id="close-dialog" class="button secondary">Cancel</button><button class="button" type="submit">Connect</button></div></form></dialog>
+</body>
+</html>
